@@ -60,3 +60,4 @@ def test_report_writes(tmp_path: Path) -> None:
     summary = render_report(make_toy(500, seed=3), out)
     assert out.is_file()
     assert "disparate_impact" in summary
+    assert "MIA loss gap (test − train" in out.read_text(encoding="utf-8")

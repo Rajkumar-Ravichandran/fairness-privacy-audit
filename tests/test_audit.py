@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from fairaudit.data import make_toy
-from fairaudit.fairness import disparate_impact
+from fairaudit.fairness import disparate_impact, equalized_odds_gap
 from fairaudit.pii import scan_frame
 from fairaudit.report import render_report
 
@@ -31,6 +31,26 @@ def test_disparate_impact_uses_unrounded_approval_rates() -> None:
     )
 
     assert disparate_impact(df) == pytest.approx(7 / 12)
+
+
+def test_equalized_odds_rejects_groups_missing_an_outcome_class() -> None:
+    df = pd.DataFrame(
+        {
+            "group": ["A", "A", "B", "B"],
+            "approved": [1, 1, 0, 1],
+            "score": [0.9, 0.8, 0.2, 0.7],
+        }
+    )
+
+    with pytest.raises(ValueError, match="group A must contain both"):
+        equalized_odds_gap(df)
+
+
+def test_equalized_odds_requires_multiple_groups() -> None:
+    df = pd.DataFrame({"group": ["A", "A"], "approved": [0, 1], "score": [0.2, 0.8]})
+
+    with pytest.raises(ValueError, match="at least two groups"):
+        equalized_odds_gap(df)
 
 
 def test_pii_detects_email() -> None:

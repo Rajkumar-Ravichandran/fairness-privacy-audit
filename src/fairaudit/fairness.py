@@ -40,11 +40,18 @@ def equalized_odds_gap(
     work["pred"] = (work[score_col] >= threshold).astype(int)
     gaps = []
     for g_val, sub in work.groupby(protected):
-        tpr = sub.loc[sub[label] == 1, "pred"].mean() if (sub[label] == 1).any() else 0.0
-        fpr = sub.loc[sub[label] == 0, "pred"].mean() if (sub[label] == 0).any() else 0.0
+        positives = sub.loc[sub[label] == 1, "pred"]
+        negatives = sub.loc[sub[label] == 0, "pred"]
+        if positives.empty or negatives.empty:
+            raise ValueError(
+                f"group {g_val} must contain both positive and negative labels "
+                "to compute equalized odds"
+            )
+        tpr = positives.mean()
+        fpr = negatives.mean()
         gaps.append((g_val, tpr, fpr))
     if len(gaps) < 2:
-        return 0.0
+        raise ValueError("at least two groups are required to compute equalized odds")
     tprs = [g[1] for g in gaps]
     fprs = [g[2] for g in gaps]
     return float(max(tprs) - min(tprs) + max(fprs) - min(fprs))

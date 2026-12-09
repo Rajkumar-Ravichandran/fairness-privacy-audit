@@ -1,5 +1,8 @@
 from pathlib import Path
 
+import pandas as pd
+import pytest
+
 from fairaudit.data import make_toy
 from fairaudit.fairness import disparate_impact
 from fairaudit.pii import scan_frame
@@ -10,6 +13,13 @@ def test_disparate_impact_below_one_on_toy() -> None:
     df = make_toy(seed=1)
     di = disparate_impact(df)
     assert di < 0.95
+
+
+def test_disparate_impact_rejects_zero_privileged_rate() -> None:
+    df = pd.DataFrame({"group": ["A", "A", "B"], "approved": [0, 0, 1]})
+
+    with pytest.raises(ValueError, match="zero approval rate"):
+        disparate_impact(df)
 
 
 def test_pii_detects_email() -> None:

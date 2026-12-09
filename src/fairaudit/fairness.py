@@ -18,6 +18,8 @@ def disparate_impact(df: pd.DataFrame, privileged: str = "A", protected: str = "
     rates = approval_rates(df, protected=protected).set_index(protected)["approval_rate"]
     if privileged not in rates.index:
         raise ValueError(f"privileged group {privileged} missing")
+    if rates[privileged] == 0:
+        raise ValueError("privileged group has zero approval rate; disparate impact is undefined")
     others = [c for c in rates.index if c != privileged]
     if not others:
         return 1.0

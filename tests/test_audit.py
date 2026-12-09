@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from fairaudit.data import make_toy
-from fairaudit.fairness import disparate_impact, equalized_odds_gap
+from fairaudit.fairness import approval_rates, disparate_impact, equalized_odds_gap
 from fairaudit.pii import scan_frame
 from fairaudit.report import render_report
 
@@ -81,3 +81,30 @@ def test_report_writes(tmp_path: Path) -> None:
     assert out.is_file()
     assert "disparate_impact" in summary
     assert "MIA loss gap (test − train" in out.read_text(encoding="utf-8")
+
+
+def test_fairness_metrics_reject_missing_groups_and_nonbinary_labels() -> None:
+    with pytest.raises(ValueError, match="group must not contain missing"):
+        approval_rates(pd.DataFrame({"group": ["A", None], "approved": [1, 0]}))
+    with pytest.raises(ValueError, match="binary 0/1"):
+        disparate_impact(pd.DataFrame({"group": ["A", "B"], "approved": [1, 2]}))
+
+
+def test_disparate_impact_rejects_single_observed_group() -> None:
+    df = pd.DataFrame(
+        {"group": pd.Categorical(["A", "A"], categories=["A", "B"]), "approved": [1, 0]}
+    )
+
+    with pytest.raises(ValueError, match="at least two observed groups"):
+        disparate_impact(df)
+
+
+def test_equalized_odds_rejects_invalid_scores_and_thresholds() -> None:
+    df = pd.DataFrame(
+        {"group": ["A", "A", "B", "B"], "approved": [0, 1, 0, 1], "score": [0.1, 0.9, 0.2, 0.8]}
+    )
+    invalid_scores = df.assign(score=[0.1, float("nan"), 0.2, 0.8])
+    with pytest.raises(ValueError, match="finite numeric"):
+        equalized_odds_gap(invalid_scores)
+    with pytest.raises(ValueError, match="threshold must be a finite number"):
+        equalized_odds_gap(df, threshold=float("nan"))

@@ -20,7 +20,8 @@ class PiiFinding:
 
 def scan_frame(df: pd.DataFrame) -> list[PiiFinding]:
     findings: list[PiiFinding] = []
-    for col in df.select_dtypes(include="object").columns:
+    text_columns = df.select_dtypes(include=["object", "string"]).columns
+    for col in text_columns:
         series = df[col].fillna("").astype(str)
         for name, pat in [("email", EMAIL), ("ssn", SSN)]:
             hits = int(series.str.contains(pat).sum())

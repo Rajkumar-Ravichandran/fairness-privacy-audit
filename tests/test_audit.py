@@ -108,3 +108,15 @@ def test_equalized_odds_rejects_invalid_scores_and_thresholds() -> None:
         equalized_odds_gap(invalid_scores)
     with pytest.raises(ValueError, match="threshold must be a finite number"):
         equalized_odds_gap(df, threshold=float("nan"))
+
+
+@pytest.mark.parametrize("n", [0, -1, 1.5, True])
+def test_toy_data_rejects_invalid_sample_counts(n) -> None:
+    with pytest.raises(ValueError, match="n must be a positive integer"):
+        make_toy(n=n)
+
+
+@pytest.mark.parametrize("seed", [-1, 1.5, True])
+def test_toy_data_rejects_invalid_seeds(seed) -> None:
+    with pytest.raises(ValueError, match="seed must be a non-negative integer"):
+        make_toy(seed=seed)

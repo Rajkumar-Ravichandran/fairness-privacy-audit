@@ -39,6 +39,22 @@ def test_pii_detects_email() -> None:
     assert any(f.pattern == "email" for f in findings)
 
 
+def test_pii_scans_categorical_columns() -> None:
+    df = pd.DataFrame(
+        {
+            "email": pd.Categorical(["user@example.com", "safe"]),
+            "identifier": pd.Categorical(["123-45-6789", "private"]),
+        }
+    )
+
+    findings = scan_frame(df)
+
+    assert {(finding.column, finding.pattern, finding.count) for finding in findings} == {
+        ("email", "email", 1),
+        ("identifier", "ssn", 1),
+    }
+
+
 def test_report_writes(tmp_path: Path) -> None:
     out = tmp_path / "r.html"
     summary = render_report(make_toy(500, seed=3), out)

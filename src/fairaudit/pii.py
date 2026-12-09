@@ -20,7 +20,7 @@ class PiiFinding:
 
 def scan_frame(df: pd.DataFrame) -> list[PiiFinding]:
     findings: list[PiiFinding] = []
-    text_columns = df.select_dtypes(include=["object", "string"]).columns
+    text_columns = df.select_dtypes(include=["object", "string", "category"]).columns
     for col in text_columns:
         series = df[col].fillna("").astype(str)
         for name, pat in [("email", EMAIL), ("ssn", SSN)]:

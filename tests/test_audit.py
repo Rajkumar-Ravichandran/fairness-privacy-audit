@@ -22,6 +22,17 @@ def test_disparate_impact_rejects_zero_privileged_rate() -> None:
         disparate_impact(df)
 
 
+def test_disparate_impact_uses_unrounded_approval_rates() -> None:
+    df = pd.DataFrame(
+        {
+            "group": ["A"] * 7 + ["B"] * 4,
+            "approved": [1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0],
+        }
+    )
+
+    assert disparate_impact(df) == pytest.approx(7 / 12)
+
+
 def test_pii_detects_email() -> None:
     df = make_toy(seed=2)
     findings = scan_frame(df)

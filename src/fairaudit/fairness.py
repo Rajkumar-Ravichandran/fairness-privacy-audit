@@ -15,7 +15,8 @@ def approval_rates(
 
 
 def disparate_impact(df: pd.DataFrame, privileged: str = "A", protected: str = "group") -> float:
-    rates = approval_rates(df, protected=protected).set_index(protected)["approval_rate"]
+    # Use unrounded rates for the ratio; approval_rates rounds only for report display.
+    rates = df.groupby(protected)["approved"].mean()
     if privileged not in rates.index:
         raise ValueError(f"privileged group {privileged} missing")
     if rates[privileged] == 0:

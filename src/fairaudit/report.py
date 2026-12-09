@@ -22,7 +22,7 @@ th,td{border:1px solid #ccc;padding:.4rem}</style></head><body>
 {{ rates_table }}
 <h2>Metrics</h2>
 <ul>
-<li>Disparate impact (min/non-privileged over A): <strong>{{ di }}</strong></li>
+<li>Disparate impact (minimum non-privileged / privileged group rate): <strong>{{ di }}</strong></li>
 <li>Equalized odds gap (tpr+fpr spread): <strong>{{ eog }}</strong></li>
 <li>MIA loss gap (test − train, positive = larger generalization gap): <strong>{{ mia_gap }}</strong></li>
 </ul>
@@ -33,10 +33,10 @@ th,td{border:1px solid #ccc;padding:.4rem}</style></head><body>
 )
 
 
-def render_report(df, path: Path) -> dict:
-    rates = approval_rates(df)
-    di = disparate_impact(df)
-    eog = equalized_odds_gap(df)
+def render_report(df, path: Path, *, protected: str = "group", privileged: str = "A") -> dict:
+    rates = approval_rates(df, protected=protected)
+    di = disparate_impact(df, privileged=privileged, protected=protected)
+    eog = equalized_odds_gap(df, protected=protected)
     pii = scan_frame(df)
     mia = membership_risk_score(df)
     rates_table = rates.to_html(index=False)
@@ -50,4 +50,11 @@ def render_report(df, path: Path) -> dict:
         pii_table=pii_table,
     )
     path.write_text(html, encoding="utf-8")
-    return {"disparate_impact": di, "equalized_odds_gap": eog, "pii_findings": len(pii), **mia}
+    return {
+        "protected": protected,
+        "privileged": privileged,
+        "disparate_impact": di,
+        "equalized_odds_gap": eog,
+        "pii_findings": len(pii),
+        **mia,
+    }

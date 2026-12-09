@@ -10,4 +10,10 @@ make check && make demo
 
 Open `report.html` in a browser.
 
+For another protected column, pass its name and privileged category:
+
+```bash
+audit --csv applicants.csv --protected gender --privileged woman -o report.html --json
+```
+
 See [PLAN.md](PLAN.md) and [CASE_STUDY.md](CASE_STUDY.md).

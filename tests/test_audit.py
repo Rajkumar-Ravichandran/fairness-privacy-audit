@@ -3,6 +3,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from fairaudit.cli import main
 from fairaudit.data import make_toy
 from fairaudit.fairness import approval_rates, disparate_impact, equalized_odds_gap
 from fairaudit.pii import scan_frame
@@ -81,6 +82,45 @@ def test_report_writes(tmp_path: Path) -> None:
     assert out.is_file()
     assert "disparate_impact" in summary
     assert "MIA loss gap (test − train" in out.read_text(encoding="utf-8")
+
+
+def test_report_accepts_configurable_protected_and_privileged_groups(tmp_path: Path) -> None:
+    frame = make_toy(500, seed=19).rename(columns={"group": "gender"})
+    out = tmp_path / "custom.html"
+
+    summary = render_report(frame, out, protected="gender", privileged="B")
+
+    assert summary["protected"] == "gender"
+    assert summary["privileged"] == "B"
+    assert "gender" in out.read_text(encoding="utf-8")
+
+
+def test_cli_passes_protected_group_options(tmp_path: Path, capsys) -> None:
+    frame = make_toy(500, seed=21).rename(columns={"group": "gender"})
+    csv_path = tmp_path / "input.csv"
+    out = tmp_path / "report.html"
+    frame.to_csv(csv_path, index=False)
+
+    main(
+        [
+            "--csv",
+            str(csv_path),
+            "--protected",
+            "gender",
+            "--privileged",
+            "B",
+            "-o",
+            str(out),
+            "--json",
+        ]
+    )
+
+    import json
+
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["protected"] == "gender"
+    assert summary["privileged"] == "B"
+    assert out.is_file()
 
 
 def test_fairness_metrics_reject_missing_groups_and_nonbinary_labels() -> None:

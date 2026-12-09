@@ -1,4 +1,4 @@
-"""Toy membership-inference signal (train vs holdout loss gap)."""
+"""Toy label-prediction generalization gap (train vs holdout loss)."""
 
 from __future__ import annotations
 
@@ -9,14 +9,14 @@ from sklearn.model_selection import train_test_split
 
 
 def membership_risk_score(df: pd.DataFrame, *, seed: int = 0) -> dict:
-    """Higher gap suggests easier membership attack (demo only)."""
+    """Return a label-prediction generalization gap; this is not a membership attack."""
     if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
         raise ValueError("seed must be a non-negative integer")
     missing = [column for column in ("score", "approved") if column not in df.columns]
     if missing:
-        raise ValueError(f"required membership audit columns are missing: {', '.join(missing)}")
+        raise ValueError(f"required evaluation columns are missing: {', '.join(missing)}")
     if df.empty:
-        raise ValueError("membership audit data must contain at least one row")
+        raise ValueError("evaluation data must contain at least one row")
 
     scores = pd.to_numeric(df["score"], errors="coerce")
     if scores.isna().any() or not np.isfinite(scores.to_numpy(dtype=float)).all():
@@ -25,7 +25,7 @@ def membership_risk_score(df: pd.DataFrame, *, seed: int = 0) -> dict:
     if y.isna().any() or not y.isin((0, 1)).all():
         raise ValueError("approved must contain only binary 0/1 labels with no missing values")
     if y.value_counts().min() < 2:
-        raise ValueError("membership audit data needs at least two examples of each label")
+        raise ValueError("evaluation data needs at least two examples of each label")
 
     x_tr, x_te, y_tr, y_te = train_test_split(
         scores.to_numpy(dtype=float).reshape(-1, 1),

@@ -81,7 +81,9 @@ def test_report_writes(tmp_path: Path) -> None:
     summary = render_report(make_toy(500, seed=3), out)
     assert out.is_file()
     assert "disparate_impact" in summary
-    assert "MIA loss gap (test − train" in out.read_text(encoding="utf-8")
+    report = out.read_text(encoding="utf-8")
+    assert "Approval prediction generalization loss gap (test − train" in report
+    assert "membership inference" not in report.lower()
 
 
 def test_report_accepts_configurable_protected_and_privileged_groups(tmp_path: Path) -> None:

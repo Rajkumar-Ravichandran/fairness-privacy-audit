@@ -24,7 +24,7 @@ th,td{border:1px solid #ccc;padding:.4rem}</style></head><body>
 <ul>
 <li>Disparate impact (minimum non-privileged / privileged group rate): <strong>{{ di }}</strong></li>
 <li>Equalized odds gap (tpr+fpr spread): <strong>{{ eog }}</strong></li>
-<li>MIA loss gap (test − train, positive = larger generalization gap): <strong>{{ mia_gap }}</strong></li>
+<li>Approval prediction generalization loss gap (test − train; positive = larger gap): <strong>{{ mia_gap }}</strong></li>
 </ul>
 <h2>PII findings</h2>
 {{ pii_table }}

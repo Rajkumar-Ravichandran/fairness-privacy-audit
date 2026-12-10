@@ -18,7 +18,7 @@ TEMPLATE = Template(
 <style>body{font-family:system-ui;max-width:800px;margin:2rem auto} table{border-collapse:collapse;width:100%}
 th,td{border:1px solid #ccc;padding:.4rem}</style></head><body>
 <h1>Fairness &amp; privacy audit</h1>
-<h2>Approval rates</h2>
+<h2>Approval rates with 95% Wilson intervals</h2>
 {{ rates_table }}
 <h2>Metrics</h2>
 <ul>

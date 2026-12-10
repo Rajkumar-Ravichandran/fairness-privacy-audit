@@ -22,9 +22,16 @@ def approval_rates(
     df: pd.DataFrame, label: str = "approved", protected: str = "group"
 ) -> pd.DataFrame:
     _validate_audit_columns(df, label, protected)
-    g = df.groupby(protected, observed=True)[label].agg(["mean", "count"])
-    g.columns = ["approval_rate", "n"]
-    g["approval_rate"] = g["approval_rate"].round(4)
+    g = df.groupby(protected, observed=True)[label].agg(approvals="sum", n="count")
+    rate = g["approvals"] / g["n"]
+    z = 1.96
+    denominator = 1 + z**2 / g["n"]
+    center = (rate + z**2 / (2 * g["n"])) / denominator
+    half_width = z * np.sqrt(rate * (1 - rate) / g["n"] + z**2 / (4 * g["n"] ** 2)) / denominator
+    g["approval_rate"] = rate.round(4)
+    g["approval_rate_lower"] = (center - half_width).clip(0, 1).round(4)
+    g["approval_rate_upper"] = (center + half_width).clip(0, 1).round(4)
+    g = g.drop(columns="approvals")
     return g.reset_index()
 
 

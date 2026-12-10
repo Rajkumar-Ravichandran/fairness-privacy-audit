@@ -34,6 +34,18 @@ def test_disparate_impact_uses_unrounded_approval_rates() -> None:
     assert disparate_impact(df) == pytest.approx(7 / 12)
 
 
+def test_approval_rates_include_wilson_intervals() -> None:
+    df = pd.DataFrame({"group": ["A", "A", "B", "B"], "approved": [1, 0, 1, 1]})
+
+    rates = approval_rates(df).set_index("group")
+
+    assert rates.loc["A", "approval_rate"] == 0.5
+    assert rates.loc["A", "approval_rate_lower"] == pytest.approx(0.094, abs=0.001)
+    assert rates.loc["A", "approval_rate_upper"] == pytest.approx(0.906, abs=0.001)
+    assert rates.loc["B", "approval_rate_lower"] < 1.0
+    assert rates.loc["B", "approval_rate_upper"] == 1.0
+
+
 def test_equalized_odds_rejects_groups_missing_an_outcome_class() -> None:
     df = pd.DataFrame(
         {

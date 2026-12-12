@@ -34,6 +34,19 @@ def test_disparate_impact_uses_unrounded_approval_rates() -> None:
     assert disparate_impact(df) == pytest.approx(7 / 12)
 
 
+def test_approval_rates_include_wilson_intervals_for_small_groups() -> None:
+    rates = approval_rates(
+        pd.DataFrame({"group": ["all-approved", "all-denied"], "approved": [1, 0]})
+    ).set_index("group")
+
+    assert rates.loc["all-approved", "approval_rate"] == 1.0
+    assert rates.loc["all-approved", "ci_lower_95"] == pytest.approx(0.2065)
+    assert rates.loc["all-approved", "ci_upper_95"] == 1.0
+    assert rates.loc["all-denied", "ci_lower_95"] == 0.0
+    assert rates.loc["all-denied", "ci_upper_95"] == pytest.approx(0.7935)
+    assert rates["n"].tolist() == [1, 1]
+
+
 def test_equalized_odds_rejects_groups_missing_an_outcome_class() -> None:
     df = pd.DataFrame(
         {
@@ -82,8 +95,14 @@ def test_report_writes(tmp_path: Path) -> None:
     assert out.is_file()
     assert "disparate_impact" in summary
     report = out.read_text(encoding="utf-8")
+    assert "Approval rates (95% Wilson intervals)" in report
+    assert "ci_lower_95" in report and "ci_upper_95" in report
     assert "Approval prediction generalization loss gap (test − train" in report
     assert "membership inference" not in report.lower()
+    assert 'role="region" aria-label="Approval rates by group" tabindex="0"' in report
+    assert 'role="region" aria-label="PII findings" tabindex="0"' in report
+    assert "overflow-x:auto" in report
+    assert "Scroll horizontally to see all columns" in report
 
 
 def test_report_accepts_configurable_protected_and_privileged_groups(tmp_path: Path) -> None:

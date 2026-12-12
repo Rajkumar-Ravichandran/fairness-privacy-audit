@@ -15,11 +15,21 @@ TEMPLATE = Template(
     """
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Audit report</title>
-<style>body{font-family:system-ui;max-width:800px;margin:2rem auto} table{border-collapse:collapse;width:100%}
-th,td{border:1px solid #ccc;padding:.4rem}</style></head><body>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;line-height:1.5;max-width:800px;margin:2rem auto;padding:0 1rem;color:#202938}
+.table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;margin:1rem 0}
+table{border-collapse:collapse;width:max-content;min-width:100%;white-space:nowrap}
+th,td{border:1px solid #ccc;padding:.5rem .65rem;text-align:left}
+th{background:#f3f5f8}
+.scroll-hint{margin:0 0 .35rem;font-size:.8rem;color:#566176}
+.table-scroll:focus{outline:2px solid #3569a8;outline-offset:2px}
+@media(min-width:640px){.scroll-hint{display:none}}
+</style></head><body>
 <h1>Fairness &amp; privacy audit</h1>
-<h2>Approval rates</h2>
-{{ rates_table }}
+<h2>Approval rates (95% Wilson intervals)</h2>
+<div class="table-scroll" role="region" aria-label="Approval rates by group" tabindex="0">
+<p class="scroll-hint">Scroll horizontally to see all columns</p>{{ rates_table }}</div>
 <h2>Metrics</h2>
 <ul>
 <li>Disparate impact (minimum non-privileged / privileged group rate): <strong>{{ di }}</strong></li>
@@ -27,7 +37,8 @@ th,td{border:1px solid #ccc;padding:.4rem}</style></head><body>
 <li>Approval prediction generalization loss gap (test − train; positive = larger gap): <strong>{{ mia_gap }}</strong></li>
 </ul>
 <h2>PII findings</h2>
-{{ pii_table }}
+<div class="table-scroll" role="region" aria-label="PII findings" tabindex="0">
+<p class="scroll-hint">Scroll horizontally to see all columns</p>{{ pii_table }}</div>
 </body></html>
 """
 )

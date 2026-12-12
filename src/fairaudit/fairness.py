@@ -6,6 +6,22 @@ import numpy as np
 import pandas as pd
 
 
+def _wilson_interval(
+    successes: int, observations: int, z: float = 1.959963984540054
+) -> tuple[float, float]:
+    """Return the two-sided 95% Wilson score interval for a binomial rate."""
+    rate = successes / observations
+    z_squared = z * z
+    denominator = 1 + z_squared / observations
+    center = (rate + z_squared / (2 * observations)) / denominator
+    margin = (
+        z
+        * np.sqrt(rate * (1 - rate) / observations + z_squared / (4 * observations * observations))
+        / denominator
+    )
+    return max(0.0, center - margin), min(1.0, center + margin)
+
+
 def _validate_audit_columns(df: pd.DataFrame, label: str, protected: str) -> None:
     missing = [column for column in (label, protected) if column not in df.columns]
     if missing:
@@ -21,10 +37,20 @@ def _validate_audit_columns(df: pd.DataFrame, label: str, protected: str) -> Non
 def approval_rates(
     df: pd.DataFrame, label: str = "approved", protected: str = "group"
 ) -> pd.DataFrame:
+    """Return group rates, counts, and 95% Wilson intervals for the rates."""
     _validate_audit_columns(df, label, protected)
-    g = df.groupby(protected, observed=True)[label].agg(["mean", "count"])
-    g.columns = ["approval_rate", "n"]
+    g = df.groupby(protected, observed=True).agg(
+        approval_rate=(label, "mean"), n=(label, "count"), successes=(label, "sum")
+    )
+    intervals = [
+        _wilson_interval(int(successes), int(count))
+        for successes, count in zip(g["successes"], g["n"], strict=True)
+    ]
+    g["ci_lower_95"] = [lower for lower, _ in intervals]
+    g["ci_upper_95"] = [upper for _, upper in intervals]
     g["approval_rate"] = g["approval_rate"].round(4)
+    g[["ci_lower_95", "ci_upper_95"]] = g[["ci_lower_95", "ci_upper_95"]].round(4)
+    g = g.drop(columns="successes")
     return g.reset_index()
 
 

@@ -99,6 +99,9 @@ def test_report_writes(tmp_path: Path) -> None:
     assert "ci_lower_95" in report and "ci_upper_95" in report
     assert "Approval prediction generalization loss gap (test − train" in report
     assert "membership inference" not in report.lower()
+    assert 'role="region" aria-label="Approval rates by group" tabindex="0"' in report
+    assert 'role="region" aria-label="PII findings" tabindex="0"' in report
+    assert "overflow-x:auto" in report
 
 
 def test_report_accepts_configurable_protected_and_privileged_groups(tmp_path: Path) -> None:

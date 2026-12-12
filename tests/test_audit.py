@@ -102,6 +102,7 @@ def test_report_writes(tmp_path: Path) -> None:
     assert 'role="region" aria-label="Approval rates by group" tabindex="0"' in report
     assert 'role="region" aria-label="PII findings" tabindex="0"' in report
     assert "overflow-x:auto" in report
+    assert "Scroll horizontally to see all columns" in report
 
 
 def test_report_accepts_configurable_protected_and_privileged_groups(tmp_path: Path) -> None:

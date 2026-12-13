@@ -14,7 +14,7 @@ from fairaudit.pii import scan_frame
 TEMPLATE = Template(
     """
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>Audit report</title>
+<html lang="en"><head><meta charset="utf-8"><title>Audit report</title>
 <style>
 *{box-sizing:border-box}
 body{font-family:system-ui,sans-serif;line-height:1.5;max-width:800px;margin:2rem auto;padding:0 1rem;color:#202938}

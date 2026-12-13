@@ -95,6 +95,7 @@ def test_report_writes(tmp_path: Path) -> None:
     assert out.is_file()
     assert "disparate_impact" in summary
     report = out.read_text(encoding="utf-8")
+    assert '<html lang="en">' in report
     assert "Approval rates (95% Wilson intervals)" in report
     assert "ci_lower_95" in report and "ci_upper_95" in report
     assert "Approval prediction generalization loss gap (test − train" in report

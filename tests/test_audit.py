@@ -145,6 +145,45 @@ def test_cli_passes_protected_group_options(tmp_path: Path, capsys) -> None:
     assert out.is_file()
 
 
+def test_cli_refuses_to_overwrite_input_csv(tmp_path: Path) -> None:
+    csv_path = tmp_path / "applicants.csv"
+    original = make_toy(500, seed=31)
+    original.to_csv(csv_path, index=False)
+    before = csv_path.read_bytes()
+
+    with pytest.raises(SystemExit, match="2"):
+        main(["--csv", str(csv_path), "--output", str(csv_path)])
+
+    assert csv_path.read_bytes() == before
+
+
+def test_cli_refuses_symlink_output_without_changing_target(tmp_path: Path) -> None:
+    csv_path = tmp_path / "applicants.csv"
+    target = tmp_path / "important.txt"
+    output = tmp_path / "report.html"
+    make_toy(500, seed=32).to_csv(csv_path, index=False)
+    target.write_text("keep this file", encoding="utf-8")
+    output.symlink_to(target)
+
+    with pytest.raises(SystemExit, match="2"):
+        main(["--csv", str(csv_path), "--output", str(output)])
+
+    assert output.is_symlink()
+    assert target.read_text(encoding="utf-8") == "keep this file"
+
+
+def test_report_writer_refuses_symlink_output(tmp_path: Path) -> None:
+    target = tmp_path / "important.html"
+    output = tmp_path / "report.html"
+    target.write_text("keep this report", encoding="utf-8")
+    output.symlink_to(target)
+
+    with pytest.raises(ValueError, match="must not be a symlink"):
+        render_report(make_toy(500, seed=33), output)
+
+    assert target.read_text(encoding="utf-8") == "keep this report"
+
+
 def test_fairness_metrics_reject_missing_groups_and_nonbinary_labels() -> None:
     with pytest.raises(ValueError, match="group must not contain missing"):
         approval_rates(pd.DataFrame({"group": ["A", None], "approved": [1, 0]}))

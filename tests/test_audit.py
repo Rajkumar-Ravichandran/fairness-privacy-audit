@@ -89,6 +89,23 @@ def test_pii_scans_categorical_columns() -> None:
     }
 
 
+def test_pii_flags_numeric_nine_digit_values_as_possible_ssn_only() -> None:
+    df = pd.DataFrame(
+        {
+            "numeric_id": pd.Series([123456789, None], dtype="float64"),
+            "amount": [123456789.25, 42.0],
+            "formatted": ["123-45-6789", "ordinary text"],
+        }
+    )
+
+    findings = scan_frame(df)
+
+    assert {(finding.column, finding.pattern, finding.count) for finding in findings} == {
+        ("numeric_id", "possible_unformatted_ssn", 1),
+        ("formatted", "ssn", 1),
+    }
+
+
 def test_report_writes(tmp_path: Path) -> None:
     out = tmp_path / "r.html"
     summary = render_report(make_toy(500, seed=3), out)

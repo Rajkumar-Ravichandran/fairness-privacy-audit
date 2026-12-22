@@ -1,6 +1,6 @@
 # fairness-privacy-audit
 
-Tabular **fairness metrics** with 95% Wilson intervals for group approval rates, a **PII regex scan**, a toy **approval prediction generalization gap**, and **HTML report**. The loss gap compares a label predictor's training and holdout loss; it is not a membership-inference attack or a privacy guarantee.
+Tabular **fairness metrics** with 95% Wilson intervals for group approval rates, a **PII regex scan**, a toy **approval prediction generalization gap**, and **HTML report**. The PII scan flags formatted email and SSN patterns, plus possible unformatted nine-digit SSNs in numeric columns. The unformatted check is a heuristic and can flag ordinary numeric IDs. The loss gap compares a label predictor's training and holdout loss; it is not a membership-inference attack or a privacy guarantee.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate

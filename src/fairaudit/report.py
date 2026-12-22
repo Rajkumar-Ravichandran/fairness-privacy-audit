@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import tempfile
 from pathlib import Path
 
 import pandas as pd
@@ -45,6 +47,9 @@ th{background:#f3f5f8}
 
 
 def render_report(df, path: Path, *, protected: str = "group", privileged: str = "A") -> dict:
+    path = Path(path)
+    if path.is_symlink():
+        raise ValueError(f"report output must not be a symlink: {path}")
     rates = approval_rates(df, protected=protected)
     di = disparate_impact(df, privileged=privileged, protected=protected)
     eog = equalized_odds_gap(df, protected=protected)
@@ -60,7 +65,20 @@ def render_report(df, path: Path, *, protected: str = "group", privileged: str =
         mia_gap=round(mia["gap"], 4),
         pii_table=pii_table,
     )
-    path.write_text(html, encoding="utf-8")
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=path.parent, prefix=f".{path.name}.", delete=False
+        ) as temporary:
+            temporary_path = Path(temporary.name)
+            temporary.write(html)
+            temporary.flush()
+            os.fsync(temporary.fileno())
+        os.replace(temporary_path, path)
+    except OSError:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
+        raise
     return {
         "protected": protected,
         "privileged": privileged,

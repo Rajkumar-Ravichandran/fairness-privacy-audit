@@ -39,8 +39,10 @@ def scan_frame(df: pd.DataFrame) -> list[PiiFinding]:
                 number = float(value)
             except (TypeError, ValueError, OverflowError):
                 continue
-            if math.isfinite(number) and number.is_integer() and UNFORMATTED_SSN.fullmatch(
-                str(int(number))
+            if (
+                math.isfinite(number)
+                and number.is_integer()
+                and UNFORMATTED_SSN.fullmatch(str(int(number)))
             ):
                 hits += 1
         if hits:
